@@ -1,0 +1,11 @@
+global using CommunityToolkit.Maui;
+global using Microsoft.Maui.ApplicationModel.DataTransfer;
+global using CommunityToolkit.Mvvm.ComponentModel;
+global using CommunityToolkit.Mvvm.Input;
+global using BasaltStarterApp.ViewModels;
+global using BasaltStarterApp.Views;
+global using Microsoft.Extensions.Logging;
+global using System.Collections.ObjectModel;
+global using System.Diagnostics;
+global using System.Globalization;
+global using System.Threading.Tasks;

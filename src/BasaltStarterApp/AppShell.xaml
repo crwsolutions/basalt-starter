@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="BasaltStarterApp.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Name="shell"
+    xmlns:loc="clr-namespace:BasaltStarterApp"
+    x:DataType="loc:AppShell"
+    xmlns:views="clr-namespace:BasaltStarterApp.Views"
+    Title="Basalt - Starter"
+      Shell.FlyoutBehavior="Locked" NavBarIsVisible="False"
+    FlyoutWidth="152"
+    FlyoutBackgroundColor="Black">
+
+    <!-- Flyout items with FontAwesome6 Free Solid glyphs (home, folder, code, gear) -->
+    <Shell.ItemTemplate>
+        <DataTemplate x:DataType="ShellContent">
+            <Grid HeightRequest="44" ColumnDefinitions="Auto,*">
+                <Label Grid.Column="0"
+                       Text="{Binding Title, Converter={StaticResource TitleToGlyphConverter}}"
+                       FontFamily="FontAwesomeSolid"
+                       FontSize="16"
+                       TextColor="White"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       Margin="10,2,10,0" />
+                <Label Grid.Column="1"
+                       Text="{Binding Title}"
+                       FontSize="14"
+                       TextColor="White" 
+                       HorizontalOptions="Start"
+                       VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+    </Shell.ItemTemplate>
+
+    <Shell.FlyoutFooter>
+        <Grid  BackgroundColor="Black">
+            <Label x:Name="Expander" Text="&#xf191;" FontFamily="FontAwesomeSolid"
+                   FontSize="20" Margin="12"
+                   TextColor="White"
+                   HorizontalOptions="End"
+                   VerticalOptions="Center" >
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="TapGestureRecognizer_Tapped" />
+                </Label.GestureRecognizers>
+            </Label>
+        </Grid>
+    </Shell.FlyoutFooter>
+
+    <ShellContent
+        Title="Overview"
+        ContentTemplate="{DataTemplate views:OverviewPage}"
+        Route="OverviewPage" />
+
+    <ShellContent
+        Title="Models"
+        ContentTemplate="{DataTemplate views:ModelsPage}"
+        Route="ModelsPage" />
+
+    <ShellContent
+        Title="Runtimes"
+        ContentTemplate="{DataTemplate views:RuntimesPage}"
+        Route="RuntimesPage" />
+
+    <ShellContent
+        Title="Benchmark"
+        ContentTemplate="{DataTemplate views:BenchmarkPage}"
+        Route="BenchmarkPage" />
+
+    <ShellContent
+        Title="Settings"
+        ContentTemplate="{DataTemplate views:SettingsPage}"
+        Route="SettingsPage" />
+
+</Shell>

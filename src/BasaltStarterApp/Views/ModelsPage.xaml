@@ -1,0 +1,573 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:BasaltStarterApp.ViewModels"
+             xmlns:models="clr-namespace:BasaltStarterApp.Models"
+             xmlns:controls="clr-namespace:BasaltStarterApp.Controls"
+             x:DataType="vm:ModelsViewModel"
+             x:Class="BasaltStarterApp.Views.ModelsPage"
+             Title="Models">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20,16">
+
+        <!-- Topbar: scan / pick folder / path -->
+        <Border Grid.Row="0" Style="{StaticResource PanelBorder}">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                <Button Grid.Column="0"
+                        Text="Scan Models"
+                        SemanticProperties.Hint="Scan the models folder for .basalt model files"
+                        Command="{Binding ScanModelsCommand}"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" />
+                <Button Grid.Column="1"
+                        Text="Browse"
+                        Style="{StaticResource RowButton}"
+                        Margin="8,0,0,0"
+                        VerticalOptions="Center"
+                        SemanticProperties.Hint="Choose a different models folder"
+                        Command="{Binding ChooseFolderCommand}"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" />
+                <Label Grid.Column="2"
+                       Text="{Binding FolderPath}"
+                       FontFamily="Consolas"
+                       FontSize="13"
+                       VerticalOptions="Center"
+                       LineBreakMode="CharacterWrap"
+                       Margin="12,0" />
+                <ActivityIndicator Grid.Column="3"
+                                   IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Middle: tables on the left, launch settings on the right -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,440" Margin="0,12,0,0" ColumnSpacing="12">
+
+            <!-- Left column: model files + launch profiles -->
+            <Grid Grid.Column="0" RowDefinitions="*,Auto" RowSpacing="12">
+
+                <!-- Model files -->
+                <Border Grid.Row="0" Style="{StaticResource PanelBorder}">
+                    <Grid RowDefinitions="Auto,Auto,Auto,*">
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+                            <controls:SectionTitleView Grid.Column="0"
+                                                       Grid.ColumnSpan="2"
+                                                       Title="Model Files" />
+                        </Grid>
+                        <Label Grid.Row="1"
+                               Text=".basalt model files found in the models folder or imported from elsewhere."
+                               Style="{StaticResource SectionSubtitle}"
+                               Margin="14,4,0,0" />
+
+                        <Grid Grid.Row="2"
+                              ColumnDefinitions="4*,Auto,Auto,Auto,Auto"
+                              Margin="0,12,0,4">
+                            <Label Grid.Column="0" Text="Name" Style="{StaticResource TableHeaderLabel}" />
+                            <Label Grid.Column="1" Text="Quant" Style="{StaticResource TableHeaderLabel}" />
+                            <Label Grid.Column="2" Text="Size" Style="{StaticResource TableHeaderLabel}" />
+                            <Label Grid.Column="3" Text="Open Folder" Style="{StaticResource TableHeaderLabel}" />
+                            <Label Grid.Column="4" Text="Remove" Style="{StaticResource TableHeaderLabel}" />
+                        </Grid>
+
+                        <CollectionView Grid.Row="3"
+                                        ItemsSource="{Binding Models}"
+                                        SelectionMode="Single"
+                                        SelectedItem="{Binding SelectedModel}"
+                                        VerticalScrollBarVisibility="Always">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:Model">
+                                    <Border Style="{StaticResource TableRowBorder}">
+                                        <Grid ColumnDefinitions="4*,Auto,Auto,Auto,Auto">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding Name}"
+                                                   Style="{StaticResource TableCell}"
+                                                   FontAttributes="Bold" />
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding Quant}"
+                                                   Style="{StaticResource TableCell}"
+                                                   Margin="8,0" />
+                                            <Label Grid.Column="2"
+                                                   Text="{Binding SizeBytes, Converter={StaticResource SizeToGbConverter}}"
+                                                   Style="{StaticResource TableCell}"
+                                                   Margin="8,0" />
+                                            <Button Grid.Column="3"
+                                                    Text="Open Folder"
+                                                    Style="{StaticResource RowButton}"
+                                                    Margin="8,0"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenFolderCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                            <Button Grid.Column="4"
+                                                    Text="Delete"
+                                                    Style="{StaticResource DangerButton}"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteModelCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Border>
+
+                <!-- Launch profiles (per model) -->
+                <Border Grid.Row="1" Style="{StaticResource PanelBorder}">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                            <controls:SectionTitleView Grid.Column="0"
+                                                       Grid.ColumnSpan="2"
+                                                       Title="Launch Profiles" />
+                            <Button Grid.Column="2"
+                                    Text="Add"
+                                    Style="{StaticResource RowButton}"
+                                    VerticalOptions="Center"
+                                    SemanticProperties.Hint="New profile for the selected model"
+                                    Command="{Binding AddProfileCommand}" />
+                        </Grid>
+                        <Label Grid.Row="1"
+                               Text="Loadable variants of launch settings."
+                               Style="{StaticResource SectionSubtitle}"
+                               Margin="14,4,0,8" />
+
+                        <Grid Grid.Row="2"
+                              ColumnDefinitions="2*,3*,Auto,Auto,Auto"
+                              Margin="0,0,0,4">
+                            <Label Grid.Column="0" Text="Name" Style="{StaticResource TableHeaderLabel}" />
+                            <Label Grid.Column="1" Text="Base Model" Style="{StaticResource TableHeaderLabel}" />
+                            <Label Grid.Column="2" Text="Port" Style="{StaticResource TableHeaderLabel}" />
+                            <Label Grid.Column="3" Text="Copy" Style="{StaticResource TableHeaderLabel}" />
+                            <Label Grid.Column="4" Text="Remove" Style="{StaticResource TableHeaderLabel}" />
+                        </Grid>
+
+                        <CollectionView Grid.Row="3"
+                                        ItemsSource="{Binding Profiles}"
+                                        SelectionMode="Single"
+                                        SelectedItem="{Binding SelectedProfile}"
+                                        VerticalScrollBarVisibility="Always">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:Profile">
+                                    <Border Style="{StaticResource TableRowBorder}">
+                                        <Grid ColumnDefinitions="2*,3*,Auto,Auto,Auto">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding Name}"
+                                                   Style="{StaticResource TableCell}"
+                                                   FontAttributes="Bold" />
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding ModelName}"
+                                                   Style="{StaticResource TableCell}"
+                                                   Margin="8,0" />
+                                            <Label Grid.Column="2"
+                                                   Text="{Binding Port}"
+                                                   Style="{StaticResource TableCell}"
+                                                   Margin="8,0" />
+                                            <Button Grid.Column="3"
+                                                    Text="Copy"
+                                                    Style="{StaticResource CopyButton}"
+                                                    Margin="8,0,0,0"
+                                                    SemanticProperties.Hint="Copy this profile (same model, settings, and port)"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.CopyProfileCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                            <Button Grid.Column="4" Margin="6,0,0,0"
+                                                    Text="Delete"
+                                                    Style="{StaticResource DangerButton}"
+                                                    IsVisible="{Binding IsDefault, Converter={StaticResource InvertedBoolConverter}}"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteProfileCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Right column: launch settings (editable, directly bound to the selected ProfileParameters).
+                 Metadata (top) and Save/Delete (bottom) stay fixed; the form in between scrolls. -->
+            <Border Grid.Column="1" Style="{StaticResource PanelBorder}">
+                <Grid RowDefinitions="Auto,*,Auto">
+
+                    <!-- Top: Metadata (capability chips) — always visible -->
+                    <Grid Grid.Row="0"
+                          IsVisible="{Binding SelectedModelCapabilitySummaryText, Converter={StaticResource StringToBoolConverter}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Label Grid.Row="0"
+                               Text="Metadata"
+                               Style="{StaticResource SectionTitle}"
+                               FontSize="13" />
+                        <Label Grid.Row="1"
+                               Text="{Binding SelectedModelCapabilitySummaryText}"
+                               FontSize="13"
+                               LineBreakMode="CharacterWrap"
+                               Margin="14,4,0,8" />
+                    </Grid>
+
+                    <!-- Middle (scrolls): Name + Basalt fields + config preview -->
+                    <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Default">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                          IsVisible="{Binding SelectedProfile, Converter={StaticResource NullToBoolConverter}}">
+
+                            <!-- Header: Name -->
+                            <Grid Grid.Row="0" ColumnDefinitions="*">
+                                <Entry Grid.Column="0"
+                                       Text="{Binding SelectedProfile.Name, Mode=TwoWay}"
+                                       Style="{StaticResource FieldEntry}"
+                                       Placeholder="Profile Name"
+                                       IsVisible="{Binding SelectedProfile.IsDefault, Converter={StaticResource InvertedBoolConverter}}" />
+                            </Grid>
+
+                            <!-- Basalt settings (config fields; empty = app default) -->
+                            <Grid Grid.Row="1" Margin="0,14,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Label Grid.Row="0" Grid.ColumnSpan="2" Text="Basalt Settings" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,8" />
+
+                                <Label Grid.Row="1" Grid.Column="0" Text="Model alias" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="1" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.ModelAlias}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{Binding ModelAliasDefaultPlaceholder}"
+                                  SemanticProperties.Hint="--alias: model name alias (for the API). Left blank = default &quot;{model name} [profile name]&quot;." />
+
+                                <Label Grid.Row="2" Grid.Column="0" Text="GPU" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="2" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.Gpu}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.GpuPlaceholder}"
+                                  SemanticProperties.Hint="--gpu: the GPUs to use, as nvidia-smi numbers (empty = Basalt default: GPU 0 alone)" />
+
+                                <Label Grid.Row="3" Grid.Column="0" Text="GPU mode" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Picker Grid.Row="3" Grid.Column="1"
+                                   ItemsSource="{x:Static models:ProfileParameters.GpuModeOptions}"
+                                   SelectedItem="{Binding CurrentParameters.GpuMode, Converter={StaticResource PickerDefaultConverter}, ConverterParameter={x:Static models:ProfileParameters.NotSetLabel}}"
+                                   Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
+                                   SemanticProperties.Hint="--gpu-mode: what two or more GPUs do together (peer | split | tensor; required with two or more)" />
+
+                                <Label Grid.Row="4" Grid.Column="0" Text="KV cache" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Picker Grid.Row="4" Grid.Column="1"
+                                   ItemsSource="{x:Static models:ProfileParameters.KvOptions}"
+                                   SelectedItem="{Binding CurrentParameters.Kv, Converter={StaticResource PickerDefaultConverter}, ConverterParameter={x:Static models:ProfileParameters.NotSetLabel}}"
+                                   Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
+                                   SemanticProperties.Hint="--kv: KV storage format (empty = the per-model default)" />
+
+                                <Label Grid.Row="5" Grid.Column="0" Text="Max context" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <HorizontalStackLayout Grid.Row="5" Grid.Column="1">
+                                    <Entry WidthRequest="200"
+                                      Text="{Binding CurrentParameters.MaxContext, Converter={StaticResource IntNullableConverter}}"
+                                      Style="{StaticResource FieldEntry}" Margin="0,0,4,4"
+                                      Placeholder="{x:Static models:ProfileParameters.MaxContextPlaceholder}"
+                                      SemanticProperties.Hint="--max-context: KV/state capacity (empty = Basalt default 8192)" />
+                                    <Button
+                                      Text="&#xf067;"
+                                      FontFamily="FontAwesomeSolid"
+                                      FontSize="12"
+                                      Style="{StaticResource RowButton}"
+                                      Margin="0,0,4,4"
+                                      MinimumWidthRequest="32"
+                                      MinimumHeightRequest="32"
+                                      VerticalOptions="Center"
+                                      SemanticProperties.Hint="Increase by one 32768-token step"
+                                      Command="{Binding IncreaseMaxContextCommand}" />
+                                    <Button
+                                      Text="&#xf068;"
+                                      FontFamily="FontAwesomeSolid"
+                                      FontSize="12"
+                                      Style="{StaticResource RowButton}"
+                                      Margin="0,0,0,4"
+                                      MinimumWidthRequest="32"
+                                      MinimumHeightRequest="32"
+                                      VerticalOptions="Center"
+                                      SemanticProperties.Hint="Decrease by one 32768-token step"
+                                      Command="{Binding DecreaseMaxContextCommand}" />
+                                </HorizontalStackLayout>
+
+                                <Label Grid.Row="6" Grid.Column="0" Text="Host bind" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="6" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.HostBind}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.HostPlaceholder}"
+                                  SemanticProperties.Hint="--host: bind address (empty = Basalt default 127.0.0.1)." />
+
+                                <Label Grid.Row="7" Grid.Column="0" Text="Port" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="7" Grid.Column="1"
+                                  Text="{Binding SelectedProfile.Port, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.PortPlaceholder}"
+                                  SemanticProperties.Hint="--port (Basalt default 8080)" />
+                            </Grid>
+
+<!-- Speculation / MTP (engine options; empty = Basalt's default) -->
+                            <Grid Grid.Row="2" Margin="0,14,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Label Grid.Row="0" Grid.ColumnSpan="2" Text="Speculation / MTP" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,8" />
+
+                                <Label Grid.Row="1" Grid.Column="0" Text="Spec" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="1" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.Spec, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.SpecPlaceholder}"
+                                  SemanticProperties.Hint="--spec: speculative decoding verify-window size, 0/1 = off (empty = Basalt's default)" />
+
+                                <Label Grid.Row="2" Grid.Column="0" Text="Suffix draft" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="2" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.SuffixDraft, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.SuffixDraftPlaceholder}"
+                                  SemanticProperties.Hint="--suffix-draft: prompt-lookup draft length, 0 = MTP only (empty = Basalt's default 3)" />
+
+                                <Label Grid.Row="3" Grid.Column="0" Text="MTP window" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="3" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.MtpWindow, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.MtpWindowPlaceholder}"
+                                  SemanticProperties.Hint="--mtp-window: cells the drafter attends to, 0 = every cell (empty = Basalt's default 32768)" />
+                            </Grid>
+
+                            <!-- Prompt cache (engine options; empty = Basalt's default) -->
+                            <Grid Grid.Row="3" Margin="0,14,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Label Grid.Row="0" Grid.ColumnSpan="2" Text="Prompt Cache" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,8" />
+
+                                <Label Grid.Row="1" Grid.Column="0" Text="Prompt cache" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="1" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.PromptCache, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.PromptCachePlaceholder}"
+                                  SemanticProperties.Hint="--prompt-cache: conversation checkpoints kept between requests, 0 = off (empty = Basalt's default 6)" />
+
+                                <Label Grid.Row="2" Grid.Column="0" Text="Prompt cache root" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="2" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.PromptCacheRoot, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.PromptCacheRootPlaceholder}"
+                                  SemanticProperties.Hint="--prompt-cache-root: checkpoint the first turn boundary at N tokens, 0 = never (empty = Basalt's default 2048)" />
+
+                                <Label Grid.Row="3" Grid.Column="0" Text="Prompt cache every" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="3" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.PromptCacheEvery, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.PromptCacheEveryPlaceholder}"
+                                  SemanticProperties.Hint="--prompt-cache-every: also checkpoint every N fresh prompt tokens, 0 = off (empty = Basalt's default 16384)" />
+                            </Grid>
+
+                            <!-- Performance & Memory (engine options; empty = Basalt's default) -->
+                            <Grid Grid.Row="4" Margin="0,14,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Label Grid.Row="0" Grid.ColumnSpan="2" Text="Performance &amp; Memory" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,8" />
+
+                                <Label Grid.Row="1" Grid.Column="0" Text="Expert cache" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="1" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.ExpertCache}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="auto"
+                                  SemanticProperties.Hint="--expert-cache: expert blobs resident in VRAM, a number or auto (empty = Basalt's default: auto with an expert profile)" />
+
+                                <Label Grid.Row="2" Grid.Column="0" Text="Conversation cache (MiB)" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="2" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.ConversationCacheMib, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.ConversationCacheMibPlaceholder}"
+                                  SemanticProperties.Hint="--conversation-cache-mib: RAM budget for parked conversations, 0 = off (empty = Basalt's default)" />
+
+                                <Label Grid.Row="3" Grid.Column="0" Text="Conversation cache slots" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="3" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.ConversationCacheSlots, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.ConversationCacheSlotsPlaceholder}"
+                                  SemanticProperties.Hint="--conversation-cache-slots: at most N parked conversations (empty = Basalt's default 4)" />
+
+                                <Label Grid.Row="4" Grid.Column="0" Text="VRAM reserve (MiB)" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="4" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.VramReserveMib, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  SemanticProperties.Hint="--vram-reserve-mib: VRAM left free on the primary GPU for the expert-cache tier (empty = each model's own spare)" />
+
+                                <Label Grid.Row="5" Grid.Column="0" Text="Adapt swaps" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="5" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.AdaptSwaps, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.AdaptSwapsPlaceholder}"
+                                  SemanticProperties.Hint="--adapt-swaps: most experts a round swaps into the main GPU, 0 = off (empty = Basalt's default 96)" />
+
+                                <Label Grid.Row="6" Grid.Column="0" Text="Adapt every" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="6" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.AdaptEvery, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.AdaptEveryPlaceholder}"
+                                  SemanticProperties.Hint="--adapt-every: adaptive expert tier round every N decode windows (empty = Basalt's default 1 on a server)" />
+                            </Grid>
+
+                            <!-- Thinking (server option; empty = the model's template default) -->
+                            <Grid Grid.Row="5" Margin="0,14,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Label Grid.Row="0" Grid.ColumnSpan="2" Text="Thinking" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,8" />
+
+                                <Label Grid.Row="1" Grid.Column="0" Text="Reasoning effort" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Picker Grid.Row="1" Grid.Column="1"
+                                   ItemsSource="{x:Static models:ProfileParameters.ReasoningEffortOptions}"
+                                   SelectedItem="{Binding CurrentParameters.ReasoningEffort, Converter={StaticResource PickerDefaultConverter}, ConverterParameter={x:Static models:ProfileParameters.NotSetLabel}}"
+                                   Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
+                                   SemanticProperties.Hint="--reasoning-effort: default reasoning effort for requests that name none (empty = the model's template decides)" />
+                            </Grid>
+
+                            <!-- Generation defaults (server options; empty = the model's sampling defaults) -->
+                            <Grid Grid.Row="6" Margin="0,14,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Label Grid.Row="0" Grid.ColumnSpan="2" Text="Generation Defaults" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,8" />
+
+                                <Label Grid.Row="1" Grid.Column="0" Text="Temperature" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="1" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.Temperature, Converter={StaticResource DoubleNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  SemanticProperties.Hint="--temperature: default for requests that leave it out (0 = greedy; empty = the model's default)" />
+
+                                <Label Grid.Row="2" Grid.Column="0" Text="Top K" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="2" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.TopK, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  SemanticProperties.Hint="--top-k: keep the K likeliest tokens (0 = off; empty = the model's default)" />
+
+                                <Label Grid.Row="3" Grid.Column="0" Text="Top P" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="3" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.TopP, Converter={StaticResource DoubleNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  SemanticProperties.Hint="--top-p: nucleus cutoff, 0 &lt; value &lt;= 1, 1 = off (empty = the model's default)" />
+
+                                <Label Grid.Row="4" Grid.Column="0" Text="Min P" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="4" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.MinP, Converter={StaticResource DoubleNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  SemanticProperties.Hint="--min-p: drop tokens less likely than this times the likeliest, 0..1 (empty = the model's default)" />
+
+                                <Label Grid.Row="5" Grid.Column="0" Text="Presence penalty" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="5" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.PresencePenalty, Converter={StaticResource DoubleNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  SemanticProperties.Hint="--presence-penalty: flat penalty on a token seen in the window (empty = the model's default)" />
+
+                                <Label Grid.Row="6" Grid.Column="0" Text="Repeat penalty" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="6" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.RepeatPenalty, Converter={StaticResource DoubleNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  SemanticProperties.Hint="--repetition-penalty: multiplicative penalty on seen tokens, &gt; 0, 1 = off (empty = the model's default)" />
+                            </Grid>
+
+                        </Grid>
+                    </ScrollView>
+
+                    <!-- Bottom: Save / Delete — always visible -->
+                    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" RowSpacing="8" ColumnSpacing="8" Margin="0,8,0,0" RowDefinitions="auto,auto,auto"
+                          IsVisible="{Binding SelectedProfile, Converter={StaticResource NullToBoolConverter}}">
+                                    <Label Grid.Column="0"
+                                       Text="Runtime Command"
+                                       Style="{StaticResource SectionTitle}"
+                                       FontSize="15"
+                                       Margin="0,0,0,8" />
+                                    <!-- Copy button: copies the runtime command preview to the clipboard
+                                         (green check for a few seconds after a successful copy). -->
+                                    <controls:CopyIconButton Grid.Column="1" HorizontalOptions="End"
+                                           Text="{Binding CommandPreview, Mode=OneWay}"
+                                           FontSize="14"
+                                           VerticalOptions="Center"
+                                           Margin="8,0,0,8" />
+                                <Editor Grid.Row="1" Grid.ColumnSpan="2"
+                                    Text="{Binding CommandPreview, Mode=OneWay}"
+                                    IsReadOnly="True"
+                                    FontFamily="Consolas"
+                                    FontSize="12"
+                                    AutoSize="TextChanges"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}"
+                                    TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
+                        <Button Grid.Column="0" Grid.Row="2"
+                                Text="Save"
+                                SemanticProperties.Hint="Save the launch settings as a JSON blob"
+                                Command="{Binding SaveProfileCommand}" />
+                        <Button Grid.Column="1" Grid.Row="2"
+                                Text="Delete"
+                                Style="{StaticResource DangerButton}"
+                                MinimumHeightRequest="44"
+                                IsEnabled="{Binding SelectedProfile.IsDefault, Converter={StaticResource InvertedBoolConverter}}"
+                                SemanticProperties.Hint="Delete the selected profile (Default cannot be deleted)"
+                                Command="{Binding DeleteProfileCommand}" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Status line -->
+        <Label Grid.Row="2"
+               Text="{Binding StatusText}"
+               Style="{StaticResource SectionSubtitle}"
+               Margin="4,10,0,0"
+               LineBreakMode="CharacterWrap" />
+    </Grid>
+</ContentPage>
