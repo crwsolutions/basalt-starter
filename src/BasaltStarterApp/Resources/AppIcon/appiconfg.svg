@@ -4,31 +4,114 @@
    height="456"
    viewBox="0 0 456 456"
    version="1.1"
+   id="svg9"
+   sodipodi:docname="appiconfg.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFC566"/>
-      <stop offset="0.55" stop-color="#F2662B"/>
-      <stop offset="1" stop-color="#C9461C"/>
+  <sodipodi:namedview
+     id="namedview9"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="2.5592105"
+     inkscape:cx="227.80463"
+     inkscape:cy="228"
+     inkscape:window-width="3440"
+     inkscape:window-height="1369"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg9" />
+  <defs
+     id="defs3">
+    <linearGradient
+       id="ember"
+       x1="26.862706"
+       y1="22.233836"
+       x2="41.93334"
+       y2="37.30447"
+       gradientTransform="scale(0.93028603,1.0749382)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#FFC566"
+         id="stop1" />
+      <stop
+         offset="0.55"
+         stop-color="#F2662B"
+         id="stop2" />
+      <stop
+         offset="1"
+         stop-color="#C9461C"
+         id="stop3" />
     </linearGradient>
   </defs>
   <!-- Basalt mark (github.com/jesdga95/basalt assets/basalt-mark.svg), scaled 64 → 456 -->
-  <g transform="scale(7.125)">
-    <polygon points="47.59,23.90 54.60,27.95 54.60,36.05 47.59,40.10 40.57,36.05 40.57,27.95" fill="#2C353E"/>
-    <polygon points="39.79,37.40 46.81,41.45 46.81,49.55 39.79,53.60 32.78,49.55 32.78,41.45" fill="#222A31"/>
-    <polygon points="24.21,37.40 31.22,41.45 31.22,49.55 24.21,53.60 17.19,49.55 17.19,41.45" fill="#2C353E"/>
-    <polygon points="16.41,23.90 23.43,27.95 23.43,36.05 16.41,40.10 9.40,36.05 9.40,27.95" fill="#222A31"/>
-    <polygon points="24.21,10.40 31.22,14.45 31.22,22.55 24.21,26.60 17.19,22.55 17.19,14.45" fill="#3A4550"/>
-    <polygon points="39.79,10.40 46.81,14.45 46.81,22.55 39.79,26.60 32.78,22.55 32.78,14.45" fill="#2C353E"/>
-    <polygon points="32.00,23.90 39.01,27.95 39.01,36.05 32.00,40.10 24.99,36.05 24.99,27.95" fill="url(#ember)"/>
-  </g>
   <!-- Rocket in front, centered, same size as the llama.cpp icon's rocket -->
-  <text
-     xml:space="preserve"
-     style="font-size:40px;line-height:1.25;font-family:'Font Awesome 6 Free';white-space:pre;fill:#f65e00;stroke-width:0.155947"
-     transform="matrix(6.4124131,0,0,6.4124131,-442.68,-683.40)"><tspan
-     x="77.363281"
-     y="157.15039"
-     id="tspan1">🚀</tspan></text>
+  <g
+     id="g10"
+     transform="matrix(1.2659688,0,0,1.26601,-61.262699,-65.86385)"
+     style="stroke-width:0.789896">
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#d95322;stroke-width:2.36969;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1"
+       d="M 109.79949,94.169666 170.36504,58.22108 227.80463,90.262211 282.509,58.22108 l 73.46015,44.15424 -6.25192,59.00257 53.14138,31.65039 0.7815,69.94344 -55.87661,33.21337 2.34447,64.86375 -67.59897,38.68381 -54.31363,-35.1671 -55.48586,37.12082 -65.64524,-40.24678 -0.39075,-64.47301 -51.578405,-32.82262 -1.172236,-73.8509 55.095111,-29.69666 z"
+       id="path9"
+       sodipodi:nodetypes="ccccccccccccccccccc" />
+    <g
+       transform="scale(7.125)"
+       id="g9"
+       style="stroke-width:0.789896">
+      <polygon
+         points="40.57,27.95 47.59,23.9 54.6,27.95 54.6,36.05 47.59,40.1 40.57,36.05 "
+         fill="#2c353e"
+         id="polygon3"
+         style="stroke-width:0.789896" />
+      <polygon
+         points="32.78,41.45 39.79,37.4 46.81,41.45 46.81,49.55 39.79,53.6 32.78,49.55 "
+         fill="#222a31"
+         id="polygon4"
+         style="stroke-width:0.789896" />
+      <polygon
+         points="17.19,41.45 24.21,37.4 31.22,41.45 31.22,49.55 24.21,53.6 17.19,49.55 "
+         fill="#2c353e"
+         id="polygon5"
+         style="stroke-width:0.789896" />
+      <polygon
+         points="9.4,27.95 16.41,23.9 23.43,27.95 23.43,36.05 16.41,40.1 9.4,36.05 "
+         fill="#222a31"
+         id="polygon6"
+         style="stroke-width:0.789896" />
+      <polygon
+         points="17.19,14.45 24.21,10.4 31.22,14.45 31.22,22.55 24.21,26.6 17.19,22.55 "
+         fill="#3a4550"
+         id="polygon7"
+         style="stroke-width:0.789896" />
+      <polygon
+         points="32.78,14.45 39.79,10.4 46.81,14.45 46.81,22.55 39.79,26.6 32.78,22.55 "
+         fill="#2c353e"
+         id="polygon8"
+         style="stroke-width:0.789896" />
+      <polygon
+         points="24.99,27.95 32,23.9 39.01,27.95 39.01,36.05 32,40.1 24.99,36.05 "
+         fill="url(#ember)"
+         id="polygon9"
+         style="fill:url(#ember);stroke-width:0.789896" />
+    </g>
+    <text
+       xml:space="preserve"
+       style="font-size:40px;line-height:1.25;font-family:'Font Awesome 6 Free';white-space:pre;fill:#f65e00;stroke-width:0.123182"
+       transform="matrix(6.4124131,0,0,6.4124131,-442.68,-683.4)"
+       id="text9"><tspan
+         x="77.363281"
+         y="157.15039"
+         id="tspan1"
+         style="stroke-width:0.123182">🚀</tspan></text>
+  </g>
 </svg>
