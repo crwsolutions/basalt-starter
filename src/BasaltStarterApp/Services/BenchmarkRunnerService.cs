@@ -765,6 +765,10 @@ public sealed class BenchmarkRunnerService
                 FileName = executablePath,
                 UseShellExecute = false,
                 CreateNoWindow = true,
+                // Redirect ALL standard streams: unredirected ones make Process.Start duplicate
+                // the parent's standard handles, which are invalid while the app is attached to
+                // the dying server console (Win32 error 6, "The handle is invalid.").
+                RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             }

@@ -142,11 +142,18 @@ public sealed class GpuStatusProbeService
         {
             startInfo.UseShellExecute = false;
             startInfo.CreateNoWindow = true;
+            // Redirect ALL standard streams: unredirected ones make Process.Start duplicate the
+            // parent's standard handles, which are invalid while the app is attached to the dying
+            // server console (Win32 error 6, "The handle is invalid."). stderr is drained and
+            // discarded so the child can never block on a full pipe.
+            startInfo.RedirectStandardInput = true;
             startInfo.RedirectStandardOutput = true;
+            startInfo.RedirectStandardError = true;
 
             using var process = new Process { StartInfo = startInfo };
             process.Start();
-            var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
+            var outputTask = process.StandardOutput.ReadToEndAsync();
+            var errorTask = process.StandardError.ReadToEndAsync();
 
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             cts.CancelAfter(timeout);
@@ -167,7 +174,9 @@ public sealed class GpuStatusProbeService
                 throw;
             }
 
-            return (process.ExitCode, await outputTask);
+            var output = await outputTask;
+            await errorTask; // drained and discarded (see redirect comment above)
+            return (process.ExitCode, output);
         }
     }
 }

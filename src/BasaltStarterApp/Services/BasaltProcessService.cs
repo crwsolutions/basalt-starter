@@ -159,6 +159,13 @@ public class BasaltProcessService
             {
                 FileName = runtime.ExecutablePath,
                 UseShellExecute = false,
+                // Redirect stdin as well: Process.Start duplicates the parent's own standard
+                // handles for every stream that is NOT redirected. During an unload this app is
+                // attached to the server's console; when the server exits that console dies and
+                // the duplicated handles become invalid — CreateProcess then fails with Win32
+                // error 6 ("The handle is invalid."). Redirected streams use pipes instead,
+                // never the parent's handles.
+                RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 // No console window, but the (console-subsystem) server still gets its
