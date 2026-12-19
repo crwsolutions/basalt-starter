@@ -32,7 +32,7 @@
                             <Label Grid.Column="0" Text="Measurements per scenario (1–30)" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
                             <Entry Grid.Column="1" Text="{Binding Repetitions}" Keyboard="Numeric" WidthRequest="64" HorizontalTextAlignment="Center" />
                             <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
-                                <Label Text="Warm-up" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                                <Label Text="Warm-up (once, at start)" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
                                 <Switch IsToggled="{Binding WarmupEnabled}" />
                             </HorizontalStackLayout>
                         </Grid>

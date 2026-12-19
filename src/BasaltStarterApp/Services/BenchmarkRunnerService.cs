@@ -139,37 +139,57 @@ public sealed class BenchmarkRunnerService
             var selectedScenarios = settings.ScenarioIds
                 .Select(id => dataset.Scenarios.Single(scenario => string.Equals(scenario.Id, id, StringComparison.Ordinal)))
                 .ToList();
-            var total = selectedScenarios.Count * (settings.Warmups + settings.Repetitions);
+            // The engine's warm-up cost is global (load, graphs, first batch), so at most one
+            // warm-up runs at the start of the run; the cache is cleared before every
+            // measurement anyway, so a per-scenario warm-up would not protect the numbers.
+            var warmupCount = Math.Min(settings.Warmups, 1);
+            var total = warmupCount + selectedScenarios.Count * settings.Repetitions;
             var completed = 0;
             string? runError = null;
             var runStatus = "Completed";
+            var currentScenario = selectedScenarios[0];
 
             try
             {
-                foreach (var scenario in selectedScenarios)
+                if (warmupCount > 0)
                 {
-                    for (var index = 0; index < settings.Warmups + settings.Repetitions; index++)
+                    PublishProgress(completed, total, currentScenario, 1, true, "Running");
+                    var warmup = await RunMeasurementAsync(run.Id, currentScenario, settings, session, apiModelName, 1, true, linkedCts.Token);
+                    completed++;
+                    PublishProgress(completed, total, currentScenario, 1, true, "Running", warmup);
+                    if (warmup.ErrorMessage is not null)
                     {
-                        linkedCts.Token.ThrowIfCancellationRequested();
-                        EnsureSameSession(session);
-                        var isWarmup = index < settings.Warmups;
-                        var repetition = isWarmup ? index + 1 : index - settings.Warmups + 1;
-                        PublishProgress(completed, total, scenario, repetition, isWarmup, "Running");
+                        runError = warmup.ErrorMessage;
+                        runStatus = "Failed";
+                    }
+                }
 
-                        var measurement = await RunMeasurementAsync(run.Id, scenario, settings, session, apiModelName, repetition, isWarmup, linkedCts.Token);
-                        completed++;
-                        PublishProgress(completed, total, scenario, repetition, isWarmup, "Running", measurement);
-                        if (measurement.ErrorMessage is not null)
+                if (runError is null)
+                {
+                    foreach (var scenario in selectedScenarios)
+                    {
+                        currentScenario = scenario;
+                        for (var repetition = 1; repetition <= settings.Repetitions; repetition++)
                         {
-                            runError = measurement.ErrorMessage;
-                            runStatus = "Failed";
+                            linkedCts.Token.ThrowIfCancellationRequested();
+                            EnsureSameSession(session);
+                            PublishProgress(completed, total, scenario, repetition, false, "Running");
+
+                            var measurement = await RunMeasurementAsync(run.Id, scenario, settings, session, apiModelName, repetition, false, linkedCts.Token);
+                            completed++;
+                            PublishProgress(completed, total, scenario, repetition, false, "Running", measurement);
+                            if (measurement.ErrorMessage is not null)
+                            {
+                                runError = measurement.ErrorMessage;
+                                runStatus = "Failed";
+                                break;
+                            }
+                        }
+
+                        if (runError is not null)
+                        {
                             break;
                         }
-                    }
-
-                    if (runError is not null)
-                    {
-                        break;
                     }
                 }
             }
@@ -197,7 +217,7 @@ public sealed class BenchmarkRunnerService
                 run.Status = runStatus;
                 run.ErrorMessage = runError;
                 await _repository.CompleteRunAsync(run.Id, runStatus, run.EndedAtUtc.Value, runError);
-                PublishProgress(completed, total, selectedScenarios[Math.Min(completed / Math.Max(1, settings.Warmups + settings.Repetitions), selectedScenarios.Count - 1)], 0, false, runStatus);
+                PublishProgress(completed, total, currentScenario, 0, false, runStatus);
             }
 
             return run;
@@ -206,6 +226,32 @@ public sealed class BenchmarkRunnerService
         {
             _sessionLostCts = null;
             _runLock.Release();
+        }
+    }
+
+    private async Task ClearConversationCacheAsync(LoadedSession session, string apiModelName, CancellationToken cancellationToken)
+    {
+        using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeoutCts.CancelAfter(TimeSpan.FromSeconds(60));
+        var request = new Dictionary<string, object?> { ["model"] = apiModelName };
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync(
+                CreateEndpointUri(session, "v1/cache/clear"), request, JsonOptions, timeoutCts.Token);
+            EnsureSameSession(session);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(
+                    $"Clearing the conversation cache returned HTTP {(int)response.StatusCode} ({response.StatusCode}).");
+            }
+        }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new InvalidOperationException("Clearing the conversation cache timed out.", ex);
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new InvalidOperationException("The loaded server endpoint is not reachable.", ex);
         }
     }
 
@@ -307,6 +353,11 @@ public sealed class BenchmarkRunnerService
             var toolRounds = 0;
             var requests = 0;
 
+            // Basalt has no per-request cache switch, so the conversation cache is cleared once
+            // per measurement: every prompt token is processed fresh instead of replayed from
+            // the warm-up. Reuse inside the measurement (tool rounds) is reported as-is.
+            await ClearConversationCacheAsync(session, apiModelName, cancellationToken);
+
             while (requests < scenario.MaxRequests)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -315,8 +366,6 @@ public sealed class BenchmarkRunnerService
                 using var requestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 requestCts.CancelAfter(RequestTimeout);
 
-                // Basalt always caches prompts; the reused tokens are reported in /metrics
-                // (shown as-is, no per-request cache disabling).
                 var request = new Dictionary<string, object?>
                 {
                     ["model"] = apiModelName,

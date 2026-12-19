@@ -512,7 +512,7 @@ public partial class BenchmarkViewModel : BaseViewModel
             }
         }
 
-        LastRunSummary = $"Running | PP {FormatSpeed(Median(_livePromptRates.Cast<double?>()))} | TG {FormatSpeed(Median(_liveGenerationRates.Cast<double?>()))} | uncached {_liveValidMeasurements} measurements | failed tool calls {_liveFailedToolCalls}";
+        LastRunSummary = $"Running | PP {FormatSpeed(Median(_livePromptRates.Cast<double?>()))} | TG {FormatSpeed(Median(_liveGenerationRates.Cast<double?>()))} | {_liveValidMeasurements} measurements | failed tool calls {_liveFailedToolCalls}";
     }
 
     private void OnServerStateChanged(object? sender, ServerStateChangedEventArgs e) =>
@@ -544,8 +544,10 @@ public partial class BenchmarkViewModel : BaseViewModel
         }
     }
 
+    // Basalt always caches reused prompt tokens, so a cache-state filter would exclude
+    // every real measurement; only failed measurements are not comparable.
     private static bool IsComparable(BenchmarkMeasurement measurement) =>
-        measurement.CacheState == "uncached" && string.IsNullOrEmpty(measurement.ErrorMessage);
+        string.IsNullOrEmpty(measurement.ErrorMessage);
 
     private static string FormatMedian(IEnumerable<double?> values) => FormatSpeed(Median(values));
 
