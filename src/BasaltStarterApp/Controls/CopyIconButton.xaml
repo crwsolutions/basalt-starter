@@ -16,7 +16,7 @@
                 Text="&#xf0c5;"
                 FontFamily="FontAwesomeSolid"
                 FontSize="{Binding FontSize, Source={x:Reference This}}"
-                TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                TextColor="{AppThemeBinding Light={StaticResource SlateDark}, Dark={StaticResource White}}"
                 BackgroundColor="Transparent"
                 Padding="8,4"
                 MinimumHeightRequest="0"
