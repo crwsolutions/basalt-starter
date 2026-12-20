@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using BasaltStarterApp.Models;
 
 namespace BasaltStarterApp.Services;
@@ -168,6 +169,11 @@ public class BasaltProcessService
                 RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
+                // basalt writes UTF-8. Without an explicit encoding .NET decodes the redirected
+                // pipes with Console.OutputEncoding — the launching console's code page — which
+                // mangles non-ASCII characters (e.g. the × in the slots log line).
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
                 // No console window, but the (console-subsystem) server still gets its
                 // own hidden console — required so a real Ctrl+C can be delivered on unload.
                 CreateNoWindow = true,
