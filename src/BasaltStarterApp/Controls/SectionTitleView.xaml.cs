@@ -7,7 +7,7 @@ public partial class SectionTitleView : ContentView
 		InitializeComponent();
 	}
 
-    static readonly Color PrimaryColor = Color.FromRgb(0x51, 0x2B, 0xD4); // #512BD4, the "Primary" resource
+    static readonly Color PrimaryColor = Color.FromRgb(0xF2, 0x66, 0x2B); // #F2662B, the Basalt ember accent (the "Accent" resource)
 
     public static readonly BindableProperty TitleProperty =
         BindableProperty.Create(nameof(Title), typeof(string), typeof(SectionTitleView), string.Empty);

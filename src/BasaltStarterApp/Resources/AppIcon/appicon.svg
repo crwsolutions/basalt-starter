@@ -36,7 +36,6 @@
      y="0"
      width="456"
      height="456"
-     fill="#512BD4"
-     id="rect1"
-     style="fill:#88aa00;fill-opacity:0" />
+     fill="none"
+     id="rect1" />
 </svg>

@@ -28,7 +28,7 @@
                                Text="{Binding ServerUrl}"
                                TextDecorations="Underline"
                                FontSize="14"
-                               TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                               TextColor="{AppThemeBinding Light={StaticResource SlateDark}, Dark={StaticResource White}}"
                                HorizontalOptions="End"
                                VerticalOptions="Center"
                                Margin="16,0,0,0"
@@ -39,7 +39,7 @@
                                Text="&#xf35d;"
                                FontFamily="FontAwesomeSolid"
                                FontSize="16"
-                               TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                               TextColor="{AppThemeBinding Light={StaticResource SlateDark}, Dark={StaticResource White}}"
                                HorizontalOptions="Center"
                                VerticalOptions="Center"
                                Margin="8,2,10,0" />
@@ -205,7 +205,7 @@
                                                      Progress="{Binding MemoryUsedBarValue}"
                                                      HeightRequest="8"
                                                      HorizontalOptions="Fill"
-                                                     ProgressColor="{StaticResource Primary}" />
+                                                     ProgressColor="{StaticResource Accent}" />
                                         <Label Grid.Column="5"
                                                Text="{Binding MemoryText}"
                                                FontFamily="Consolas"
@@ -293,7 +293,7 @@
                         <ProgressBar Progress="{Binding KvCacheBarValue}"
                                      HeightRequest="8"
                                      HorizontalOptions="Fill"
-                                     ProgressColor="{StaticResource StatusActive}" />
+                                     ProgressColor="{StaticResource Accent}" />
                     </VerticalStackLayout>
                 </Grid>
             </Border>
@@ -320,7 +320,7 @@
                             Text="&#xf31e;"
                             FontFamily="FontAwesomeSolid"
                             FontSize="14"
-                            TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                            TextColor="{AppThemeBinding Light={StaticResource SlateDark}, Dark={StaticResource White}}"
                             BackgroundColor="Transparent"
                             Padding="8,4"
                             MinimumHeightRequest="0"
@@ -338,7 +338,7 @@
                             Text="&#xf78c;"
                             FontFamily="FontAwesomeSolid"
                             FontSize="14"
-                            TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                            TextColor="{AppThemeBinding Light={StaticResource SlateDark}, Dark={StaticResource White}}"
                             BackgroundColor="Transparent"
                             Padding="8,4"
                             MinimumHeightRequest="0"
@@ -356,7 +356,7 @@
                             Text="&#xf2ed;"
                             FontFamily="FontAwesomeSolid"
                             FontSize="14"
-                            TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                            TextColor="{AppThemeBinding Light={StaticResource SlateDark}, Dark={StaticResource White}}"
                             BackgroundColor="Transparent"
                             Padding="8,4"
                             MinimumHeightRequest="0"
@@ -380,7 +380,7 @@
                        Text="{Binding StatusText}"
                        FontSize="12"
                        FontAttributes="Bold"
-                       TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                       TextColor="{AppThemeBinding Light={StaticResource SlateDark}, Dark={StaticResource White}}"
                        Margin="14,12,0,0" />
                 <Border Grid.Row="1"
                         BackgroundColor="#1E1E1E"

@@ -5,17 +5,22 @@
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
+    <!-- Basalt brand palette: ember gradient + slate hexes of the Basalt mark
+         (Resources/AppIcon/appiconfg.svg). Primary family = ember (fills with
+         light text); Accent = bright ember (bars, section ticks); Amber =
+         highlight; SlateDark = strong light-mode text. -->
+    <Color x:Key="Primary">#C9461C</Color>
+    <Color x:Key="PrimaryDark">#F2662B</Color>
     <Color x:Key="PrimaryDarkText">#242424</Color>
-    <Color x:Key="Secondary">#DFD8F7</Color>
-    <Color x:Key="SecondaryDarkText">#9880e5</Color>
-    <Color x:Key="Tertiary">#2B0B98</Color>
+    <Color x:Key="Secondary">#FFC566</Color>
+    <Color x:Key="SecondaryDarkText">#FFC566</Color>
+    <Color x:Key="Tertiary">#2C353E</Color>
+    <Color x:Key="Accent">#F2662B</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>
-    <Color x:Key="Magenta">#D600AA</Color>
-    <Color x:Key="MidnightBlue">#190649</Color>
+    <Color x:Key="Amber">#FFC566</Color>
+    <Color x:Key="SlateDark">#222A31</Color>
     <Color x:Key="OffBlack">#1f1f1f</Color>
 
     <Color x:Key="Gray100">#E1E1E1</Color>
