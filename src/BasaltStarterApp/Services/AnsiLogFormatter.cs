@@ -4,8 +4,8 @@ namespace BasaltStarterApp.Services;
 
 /// <summary>
 /// Pure static ANSI (SGR) formatter for runtime log lines. The Basalt server with
-/// --log-colors on emits basic color codes (ESC [0 m, ESC [1 m, ESC [31..37 m)
-/// even when stderr is redirected (piped), so raw lines carry escape sequences.
+/// --log-colors on emits colors even when stdout/stderr is redirected (piped): bold +
+/// bright codes (ESC [1 m, ESC [90..97 m) and, on a truecolor terminal, ESC [38;2;r;g;b m.
 /// Format() renders one raw line into a FormattedString whose spans carry the
 /// mapped color; Strip() removes the sequences for the clipboard copy text.
 /// </summary>
@@ -21,6 +21,7 @@ public static class AnsiLogFormatter
     // Log panel palette (Overview log: background #1E1E1E, default text #D4D4D4);
     // the ANSI colors are picked to stay readable on that dark background.
     public static readonly Color DefaultText = Color.FromRgb(212, 212, 212); // #D4D4D4
+    private static readonly Color DimText = Color.FromRgb(126, 137, 147);    // #7E8993 (server dim: [server] prefix)
     private static readonly Color Red = Color.FromRgb(255, 107, 107);        // #FF6B6B
     private static readonly Color Green = Color.FromRgb(81, 207, 102);       // #51CF66
     private static readonly Color Yellow = Color.FromRgb(255, 212, 59);      // #FFD43B
@@ -75,30 +76,42 @@ public static class AnsiLogFormatter
 
     /// <summary>
     /// Apply one SGR code group to the current color. 0/39 reset to the default
-    /// text color, 31..37 map to the palette; bold (1) and any other codes are
+    /// text color, 31..37 and the bright 90..97 map to the palette (90 = dim gray),
+    /// 38;2;r;g;b is a truecolor RGB value; bold (1) and any other codes are
     /// ignored (the text stays, only the color is tracked).
     /// </summary>
     private static Color ApplySgr(string code, Color current)
     {
-        foreach (var part in code.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        var parts = code.Split(';', StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 0; i < parts.Length; i++)
         {
-            if (!int.TryParse(part, out var sgr))
+            if (!int.TryParse(parts[i], out var sgr))
             {
                 continue;
             }
 
-            current = sgr switch
+            switch (sgr)
             {
-                0 or 39 => DefaultText,
-                31 => Red,
-                32 => Green,
-                33 => Yellow,
-                34 => Blue,
-                35 => Magenta,
-                36 => Cyan,
-                37 => DefaultText,
-                _ => current
-            };
+                case 0 or 39:
+                    current = DefaultText;
+                    break;
+                case 38 when i + 4 < parts.Length && parts[i + 1] == "2":
+                    // Truecolor "38;2;R;G;B" (the server's web-console palette on truecolor terminals)
+                    if (int.TryParse(parts[i + 2], out var r) && int.TryParse(parts[i + 3], out var g) && int.TryParse(parts[i + 4], out var b))
+                    {
+                        current = Color.FromRgb((byte)r, (byte)g, (byte)b);
+                    }
+                    i += 4;
+                    break;
+                case 31 or 91: current = Red; break;
+                case 32 or 92: current = Green; break;
+                case 33 or 93: current = Yellow; break;
+                case 34 or 94: current = Blue; break;
+                case 35 or 95: current = Magenta; break;
+                case 36 or 96: current = Cyan; break;
+                case 37 or 97: current = DefaultText; break;
+                case 90: current = DimText; break;
+            }
         }
 
         return current;

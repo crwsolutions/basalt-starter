@@ -75,6 +75,14 @@ public static class BasaltCommandBuilder
         args.Add("--port");
         args.Add((p.Port ?? port).ToString(CultureInfo.InvariantCulture));
 
+        // --log-colors: console log colors (profile-set; empty = flag omitted, Basalt default
+        // auto applies — colors on a terminal only, so a redirected log would stay plain)
+        if (!string.IsNullOrWhiteSpace(p.LogColors))
+        {
+            args.Add("--log-colors");
+            args.Add(p.LogColors);
+        }
+
         // Thinking + generation defaults (profile-set server options; empty = flag
         // omitted, the model's sampling/template defaults apply)
         if (!string.IsNullOrWhiteSpace(p.ReasoningEffort))

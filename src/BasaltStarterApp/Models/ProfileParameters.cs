@@ -22,6 +22,10 @@ public partial class ProfileParameters : ObservableObject
     public static readonly IReadOnlyList<string> GpuModeOptions = new[] { NotSetLabel }.Concat(GpuModeValues).ToArray();
     public static readonly IReadOnlyList<string> KvOptions = new[] { NotSetLabel }.Concat(KvValues).ToArray();
 
+    // --log-colors: console log colors (Basalt default auto: colors on a terminal only).
+    public static readonly IReadOnlyList<string> LogColorsValues = new[] { "on", "off", "auto" };
+    public static readonly IReadOnlyList<string> LogColorsOptions = new[] { NotSetLabel }.Concat(LogColorsValues).ToArray();
+
     // Dropdown options (source: data/flags.toml [server], reasoning-effort)
     public static readonly IReadOnlyList<string> ReasoningEffortValues = new[] { "none", "low", "medium", "high", "xhigh", "max" };
     public static readonly IReadOnlyList<string> ReasoningEffortOptions = new[] { NotSetLabel }.Concat(ReasoningEffortValues).ToArray();
@@ -72,6 +76,11 @@ public partial class ProfileParameters : ObservableObject
     /// <summary>--port (Basalt default 8080).</summary>
     [ObservableProperty]
     public partial int? Port { get; set; }
+
+    /// <summary>--log-colors: console log colors (on | off | auto). Null/empty = flag omitted
+    /// (Basalt default: auto — colors on a terminal only, a redirected log stays plain).</summary>
+    [ObservableProperty]
+    public partial string? LogColors { get; set; }
 
     // --- Speculation / MTP ---
 
@@ -179,6 +188,7 @@ public partial class ProfileParameters : ObservableObject
         MaxContext = MaxContext,
         HostBind = HostBind,
         Port = Port,
+        LogColors = LogColors,
         Spec = Spec,
         SuffixDraft = SuffixDraft,
         MtpWindow = MtpWindow,
@@ -252,7 +262,7 @@ public partial class ProfileParameters : ObservableObject
     /// </summary>
     public bool IsEmpty() =>
         ModelAlias is null && Gpu is null && GpuMode is null && Kv is null
-        && MaxContext is null && HostBind is null && Port is null
+        && MaxContext is null && HostBind is null && Port is null && LogColors is null
         && Spec is null && SuffixDraft is null && MtpWindow is null
         && PromptCache is null && PromptCacheRoot is null && PromptCacheEvery is null
         && ExpertCache is null && ConversationCacheMib is null && ConversationCacheSlots is null
@@ -274,6 +284,9 @@ public static class StandardLaunchValues
     public const int MaxContext = 262_144;
     public const string HostBind = "0.0.0.0";
     public const int Port = 8080;
+    // App-side value: Basalt's auto default keeps a redirected log plain, so the Default
+    // profile asks for colors explicitly (the Overview log renders them).
+    public const string LogColors = "on";
 
     // Flags without a profile field: always passed by BasaltCommandBuilder.
     public const string Vision = "0";
@@ -287,6 +300,7 @@ public static class StandardLaunchValues
         GpuMode = GpuMode,
         Kv = Kv,
         MaxContext = MaxContext,
-        HostBind = HostBind
+        HostBind = HostBind,
+        LogColors = LogColors
     };
 }

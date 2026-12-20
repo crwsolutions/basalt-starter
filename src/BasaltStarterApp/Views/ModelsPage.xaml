@@ -229,6 +229,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -309,6 +310,13 @@
                                   Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
                                   Placeholder="{x:Static models:ProfileParameters.PortPlaceholder}"
                                   SemanticProperties.Hint="--port (Basalt default 8080)" />
+
+                                <Label Grid.Row="8" Grid.Column="0" Text="Log colors" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Picker Grid.Row="8" Grid.Column="1"
+                                   ItemsSource="{x:Static models:ProfileParameters.LogColorsOptions}"
+                                   SelectedItem="{Binding CurrentParameters.LogColors, Converter={StaticResource PickerDefaultConverter}, ConverterParameter={x:Static models:ProfileParameters.NotSetLabel}}"
+                                   Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
+                                   SemanticProperties.Hint="--log-colors: console log colors (on | off | auto; empty = Basalt default auto — colors on a terminal only, the Overview log needs on)" />
                             </Grid>
 
 <!-- Speculation / MTP (engine options; empty = Basalt's default) -->

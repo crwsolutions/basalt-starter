@@ -9,7 +9,7 @@ Guidance for AI agents working in this repository.
 - choose a **runtime** (a local `basalt.exe` discovered by scanning a folder),
 - scan a **models folder** for `.basalt` model files,
 - manage **per-model launch profiles** (the Basalt config fields: alias, gpu, gpu-mode, kv, max-context, host, port,
-  plus Thinking, Generation defaults and the engine options (speculation, caches, adaptive tier) — all optional;
+  log colors, plus Thinking, Generation defaults and the engine options (speculation, caches, adaptive tier) — all optional;
   each model's `Default` profile cannot be deleted),
 - **load/unload** a model from the Overview screen (start `basalt.exe serve --model ... <flags>`, show a live log colored with ANSI, retain up to 2000 lines, and poll `/health` until `loaded == true`), whose center displays **6 status cards** (Model status, Hardware, Stats, Tokens, MTP tokens, KV cache; data sources: local status state, nvidia-smi, `/slots`, `/metrics` (JSON); the KV cache card shows a usage ProgressBar (0..1; 0 = idle/not calculable) below the text on one line).
 
@@ -32,7 +32,7 @@ src/BasaltStarterApp/
                    Null/empty = flag omitted → Basalt's own default applies (data/flags.toml;
                    the UI shows those values as placeholders; pickers offer "(Basalt default)" = not set).
                    StandardLaunchValues = the standard launch values (gpu 0,1 / gpu-mode split / kv int8 /
-                   max-context 262144 / host 0.0.0.0 / port 8080) + the fixed flags --vision 0 / --ple-io ram.
+                   max-context 262144 / host 0.0.0.0 / port 8080 / log-colors on) + the fixed flags --vision 0 / --ple-io ram.
                    GpuSummary (record: id, name, usage %, temp °C, memory used/available GiB; display text +
                    0..1 bar fractions; TryParseParts = 6 CSV parts → record?; unparseable part → null field),
   Repositories/  : Database (user_version migration 0→4), IModelRepository,
@@ -48,11 +48,12 @@ src/BasaltStarterApp/
                    Fingerprint + TryReadCached/BuildCacheJson for the DB cache blob),
                    ModelScannerService (*.basalt scan; only NAME-01.basalt counts as a model,
                    NAME-02+ part files are skipped; MetadataJson with 9 fields;
-                   Default profile seeding from StandardLaunchValues (missing → created; existing empty → filled)),
+                   Default profile seeding from StandardLaunchValues (missing → created; existing empty → filled;
+                   existing filled ones missing LogColors get "on" — backfill)),
                    RuntimeScannerService (recursive basalt.exe scan; Backend = "Blackwell/CUDA"
                    — Basalt supports sm_120 only),
                    BasaltCommandBuilder (pure static; profile + app defaults → serve argument list:
-                   serve --model --alias [--gpu --gpu-mode --kv] --max-context [--host] --port
+                   serve --model --alias [--gpu --gpu-mode --kv] --max-context [--host] --port [--log-colors]
                    + the engine-default flags; BuildCommandLine = the full command-line preview),
                    BasaltProcessService (singleton; one current server; Load writes the config,
                    starts bin\basalt.exe serve --model ... <flags> with WorkingDirectory = bin map and

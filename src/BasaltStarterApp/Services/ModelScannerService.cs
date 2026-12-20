@@ -166,11 +166,22 @@ public class ModelScannerService
                 continue;
             }
 
-            // Fill a Default profile that is still empty (e.g. scanned before the standard values existed).
-            if (ProfileParameters.TryParse(defaultProfile.ParamsJson, out var parameters, out _) && parameters.IsEmpty())
+            if (ProfileParameters.TryParse(defaultProfile.ParamsJson, out var parameters, out _))
             {
-                defaultProfile.ParamsJson = StandardLaunchValues.ToParameters().ToJson();
-                await _profileRepository.UpsertAsync(defaultProfile);
+                // Fill a Default profile that is still empty (e.g. scanned before the standard values existed).
+                if (parameters.IsEmpty())
+                {
+                    defaultProfile.ParamsJson = StandardLaunchValues.ToParameters().ToJson();
+                    await _profileRepository.UpsertAsync(defaultProfile);
+                }
+                else if (parameters.LogColors is null)
+                {
+                    // Default profiles seeded before the log-colors field existed lack the key:
+                    // fill it so the Overview log gets its colors (the scanner is the only writer).
+                    parameters.LogColors = StandardLaunchValues.LogColors;
+                    defaultProfile.ParamsJson = parameters.ToJson();
+                    await _profileRepository.UpsertAsync(defaultProfile);
+                }
             }
         }
     }
