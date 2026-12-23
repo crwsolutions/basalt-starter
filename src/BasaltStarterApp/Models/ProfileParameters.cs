@@ -26,6 +26,14 @@ public partial class ProfileParameters : ObservableObject
     public static readonly IReadOnlyList<string> LogColorsValues = new[] { "on", "off", "auto" };
     public static readonly IReadOnlyList<string> LogColorsOptions = new[] { NotSetLabel }.Concat(LogColorsValues).ToArray();
 
+    // --ple-io: n-gram table reads (Basalt default direct: 4 KiB SSD reads).
+    public static readonly IReadOnlyList<string> PleIoValues = new[] { "direct", "ram" };
+    public static readonly IReadOnlyList<string> PleIoOptions = new[] { NotSetLabel }.Concat(PleIoValues).ToArray();
+
+    // --resident-experts: a flag without a value; "(Basalt default)" omits it
+    // (Basalt's default: the default mode with an expert profile).
+    public static readonly IReadOnlyList<string> ResidentExpertsOptions = new[] { NotSetLabel, "true" };
+
     // Dropdown options (source: data/flags.toml [server], reasoning-effort)
     public static readonly IReadOnlyList<string> ReasoningEffortValues = new[] { "none", "low", "medium", "high", "xhigh", "max" };
     public static readonly IReadOnlyList<string> ReasoningEffortOptions = new[] { NotSetLabel }.Concat(ReasoningEffortValues).ToArray();
@@ -36,6 +44,7 @@ public partial class ProfileParameters : ObservableObject
     public const string GpuPlaceholder = "0";
     public static readonly string MaxContextPlaceholder = BasaltMaxContextDefault.ToString(CultureInfo.InvariantCulture);
     public const string HostPlaceholder = "127.0.0.1";
+    public const string VisionPlaceholder = "off";
     public const string PortPlaceholder = "8080";
     public const string SpecPlaceholder = "8";
     public const string SuffixDraftPlaceholder = "3";
@@ -81,6 +90,22 @@ public partial class ProfileParameters : ObservableObject
     /// (Basalt default: auto — colors on a terminal only, a redirected log stays plain).</summary>
     [ObservableProperty]
     public partial string? LogColors { get; set; }
+
+    /// <summary>--vision: image/video support (off | dynamic | cpu | a GPU number as the sidecar's GPU).
+    /// Null/empty = flag omitted (Basalt default off).</summary>
+    [ObservableProperty]
+    public partial string? Vision { get; set; }
+
+    /// <summary>--ple-io: n-gram table reads (direct | ram). Null/empty = flag omitted
+    /// (Basalt default direct: 4 KiB SSD reads, the table stays out of the engine's memory).</summary>
+    [ObservableProperty]
+    public partial string? PleIo { get; set; }
+
+    /// <summary>--resident-experts: the low-RAM resident expert mode (a flag without a value).
+    /// "true" = pass the flag; null/empty = flag omitted (Basalt default: the default mode
+    /// with an expert profile).</summary>
+    [ObservableProperty]
+    public partial string? ResidentExperts { get; set; }
 
     // --- Speculation / MTP ---
 
@@ -189,6 +214,9 @@ public partial class ProfileParameters : ObservableObject
         HostBind = HostBind,
         Port = Port,
         LogColors = LogColors,
+        Vision = Vision,
+        PleIo = PleIo,
+        ResidentExperts = ResidentExperts,
         Spec = Spec,
         SuffixDraft = SuffixDraft,
         MtpWindow = MtpWindow,
@@ -263,6 +291,7 @@ public partial class ProfileParameters : ObservableObject
     public bool IsEmpty() =>
         ModelAlias is null && Gpu is null && GpuMode is null && Kv is null
         && MaxContext is null && HostBind is null && Port is null && LogColors is null
+        && Vision is null && PleIo is null && ResidentExperts is null
         && Spec is null && SuffixDraft is null && MtpWindow is null
         && PromptCache is null && PromptCacheRoot is null && PromptCacheEvery is null
         && ExpertCache is null && ConversationCacheMib is null && ConversationCacheSlots is null
@@ -288,9 +317,11 @@ public static class StandardLaunchValues
     // profile asks for colors explicitly (the Overview log renders them).
     public const string LogColors = "on";
 
-    // Flags without a profile field: always passed by BasaltCommandBuilder.
+    // Engine options with a standard value: vision sidecar on GPU 0, the n-gram table
+    // locked in RAM, the low-RAM resident expert mode on.
     public const string Vision = "0";
     public const string PleIo = "ram";
+    public const string ResidentExperts = "true";
 
     /// <summary>The parameter set written into a Default profile. ModelAlias stays null:
     /// BasaltCommandBuilder then uses the "{model name} [{profile name}]" convention.</summary>
@@ -301,6 +332,9 @@ public static class StandardLaunchValues
         Kv = Kv,
         MaxContext = MaxContext,
         HostBind = HostBind,
-        LogColors = LogColors
+        LogColors = LogColors,
+        Vision = Vision,
+        PleIo = PleIo,
+        ResidentExperts = ResidentExperts
     };
 }

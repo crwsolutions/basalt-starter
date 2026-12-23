@@ -4,7 +4,7 @@ namespace BasaltStarterApp.Services;
 
 /// <summary>
 /// Pure static builder for the basalt.exe serve command line (one argument list:
-/// the model, the profile's server options and the fixed standard flags).
+/// the model and the profile's server options).
 /// Builds the preview shown in the UI and the arguments the process service starts.
 /// The profile sets what it sets; empty fields omit the flag → Basalt's own
 /// default applies (data/flags.toml).
@@ -13,8 +13,7 @@ public static class BasaltCommandBuilder
 {
     /// <summary>
     /// The serve arguments for a model + profile combination: the profile's values
-    /// become flags, empty fields are omitted; alias default "{model name} [{profile name}]";
-    /// --vision, --resident-experts and --ple-io are fixed (<see cref="StandardLaunchValues"/>).
+    /// become flags, empty fields are omitted; alias default "{model name} [{profile name}]".
     /// </summary>
     public static string[] BuildArgs(Model model, ProfileParameters p, int port, string? profileName)
     {
@@ -55,9 +54,13 @@ public static class BasaltCommandBuilder
             args.Add(p.Kv);
         }
 
-        // Fixed standard flag (no profile field): the vision sidecar runs on GPU 0
-        args.Add("--vision");
-        args.Add(StandardLaunchValues.Vision);
+        // --vision: image/video support (off | dynamic | cpu | the sidecar's GPU number;
+        // the standard value "0" puts the vision sidecar on GPU 0)
+        if (!string.IsNullOrWhiteSpace(p.Vision))
+        {
+            args.Add("--vision");
+            args.Add(p.Vision);
+        }
 
         if (p.MaxContext is int maxContext)
         {
@@ -115,10 +118,20 @@ public static class BasaltCommandBuilder
         if (p.AdaptSwaps is int adaptSwaps) AddFlag(args, "--adapt-swaps", adaptSwaps);
         if (p.AdaptEvery is int adaptEvery) AddFlag(args, "--adapt-every", adaptEvery);
 
-        // Engine standard flags (always passed): resident experts + the n-gram table in locked RAM
-        args.Add("--resident-experts");
-        args.Add("--ple-io");
-        args.Add(StandardLaunchValues.PleIo);
+        // --resident-experts: the low-RAM resident expert mode (a flag without a value;
+        // "on" passes it, empty = Basalt's own default applies)
+        if (string.Equals(p.ResidentExperts, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            args.Add("--resident-experts");
+        }
+
+        // --ple-io: the n-gram table reads (direct | ram; the standard value "ram" locks
+        // the table in RAM at start)
+        if (!string.IsNullOrWhiteSpace(p.PleIo))
+        {
+            args.Add("--ple-io");
+            args.Add(p.PleIo);
+        }
 
         return args.ToArray();
     }

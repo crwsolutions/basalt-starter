@@ -174,13 +174,37 @@ public class ModelScannerService
                     defaultProfile.ParamsJson = StandardLaunchValues.ToParameters().ToJson();
                     await _profileRepository.UpsertAsync(defaultProfile);
                 }
-                else if (parameters.LogColors is null)
+                else
                 {
-                    // Default profiles seeded before the log-colors field existed lack the key:
-                    // fill it so the Overview log gets its colors (the scanner is the only writer).
-                    parameters.LogColors = StandardLaunchValues.LogColors;
-                    defaultProfile.ParamsJson = parameters.ToJson();
-                    await _profileRepository.UpsertAsync(defaultProfile);
+                    // Default profiles seeded before a standard field existed lack its key
+                    // (vision, ple-io, resident-experts, log-colors): fill it so the standard
+                    // launch values apply (the scanner is the only writer).
+                    var filled = false;
+                    if (parameters.Vision is null)
+                    {
+                        parameters.Vision = StandardLaunchValues.Vision;
+                        filled = true;
+                    }
+                    if (parameters.PleIo is null)
+                    {
+                        parameters.PleIo = StandardLaunchValues.PleIo;
+                        filled = true;
+                    }
+                    if (parameters.ResidentExperts is null)
+                    {
+                        parameters.ResidentExperts = StandardLaunchValues.ResidentExperts;
+                        filled = true;
+                    }
+                    if (parameters.LogColors is null)
+                    {
+                        parameters.LogColors = StandardLaunchValues.LogColors;
+                        filled = true;
+                    }
+                    if (filled)
+                    {
+                        defaultProfile.ParamsJson = parameters.ToJson();
+                        await _profileRepository.UpsertAsync(defaultProfile);
+                    }
                 }
             }
         }

@@ -230,6 +230,8 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -317,6 +319,20 @@
                                    SelectedItem="{Binding CurrentParameters.LogColors, Converter={StaticResource PickerDefaultConverter}, ConverterParameter={x:Static models:ProfileParameters.NotSetLabel}}"
                                    Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
                                    SemanticProperties.Hint="--log-colors: console log colors (on | off | auto; empty = Basalt default auto — colors on a terminal only, the Overview log needs on)" />
+
+                                <Label Grid.Row="9" Grid.Column="0" Text="Vision" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="9" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.Vision}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.VisionPlaceholder}"
+                                  SemanticProperties.Hint="--vision: image/video support (off | dynamic | cpu | a GPU number for the vision sidecar; empty = Basalt default off)" />
+
+                                <Label Grid.Row="10" Grid.Column="0" Text="PLE I/O" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Picker Grid.Row="10" Grid.Column="1"
+                                   ItemsSource="{x:Static models:ProfileParameters.PleIoOptions}"
+                                   SelectedItem="{Binding CurrentParameters.PleIo, Converter={StaticResource PickerDefaultConverter}, ConverterParameter={x:Static models:ProfileParameters.NotSetLabel}}"
+                                   Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
+                                   SemanticProperties.Hint="--ple-io: n-gram table reads (direct | ram; empty = Basalt default direct — 4 KiB SSD reads)" />
                             </Grid>
 
 <!-- Speculation / MTP (engine options; empty = Basalt's default) -->
@@ -403,6 +419,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -451,6 +468,13 @@
                                   Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
                                   Placeholder="{x:Static models:ProfileParameters.AdaptEveryPlaceholder}"
                                   SemanticProperties.Hint="--adapt-every: adaptive expert tier round every N decode windows (empty = Basalt's default 1 on a server)" />
+
+                                <Label Grid.Row="7" Grid.Column="0" Text="Resident experts" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Picker Grid.Row="7" Grid.Column="1"
+                                   ItemsSource="{x:Static models:ProfileParameters.ResidentExpertsOptions}"
+                                   SelectedItem="{Binding CurrentParameters.ResidentExperts, Converter={StaticResource PickerDefaultConverter}, ConverterParameter={x:Static models:ProfileParameters.NotSetLabel}}"
+                                   Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
+                                   SemanticProperties.Hint="--resident-experts: the low-RAM resident expert mode (empty = Basalt's default: the default mode with an expert profile)" />
                             </Grid>
 
                             <!-- Thinking (server option; empty = the model's template default) -->
