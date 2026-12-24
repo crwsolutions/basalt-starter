@@ -341,6 +341,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -362,11 +363,19 @@
                                   Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
                                   Placeholder="{x:Static models:ProfileParameters.PleRowCachePlaceholder}"
                                   SemanticProperties.Hint="--ple-row-cache: bounded cache of fetched n-gram rows, 0 = off (empty = Basalt default 1048576)" />
+
+                                <Label Grid.Row="3" Grid.Column="0" Text="No prompt split" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Picker Grid.Row="3" Grid.Column="1"
+                                   ItemsSource="{x:Static models:ProfileParameters.NoPromptSplitOptions}"
+                                   SelectedItem="{Binding CurrentParameters.NoPromptSplit, Converter={StaticResource PickerDefaultConverter}, ConverterParameter={x:Static models:ProfileParameters.NotSetLabel}}"
+                                   Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
+                                   SemanticProperties.Hint="--no-prompt-split: Qwen4-35B-A3B peer mode reads long prompts entirely on the main card (empty = Basalt default off)" />
                             </Grid>
 
 <!-- Speculation / MTP (engine options; empty = Basalt's default) -->
                             <Grid Grid.Row="3" Margin="0,14,0,0">
                                 <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
@@ -399,6 +408,13 @@
                                   Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
                                   Placeholder="{x:Static models:ProfileParameters.MtpWindowPlaceholder}"
                                   SemanticProperties.Hint="--mtp-window: cells the drafter attends to, 0 = every cell (empty = Basalt's default 32768)" />
+
+                                <Label Grid.Row="4" Grid.Column="0" Text="Drafter" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Picker Grid.Row="4" Grid.Column="1"
+                                   ItemsSource="{x:Static models:ProfileParameters.DrafterOptions}"
+                                   SelectedItem="{Binding CurrentParameters.Drafter, Converter={StaticResource PickerDefaultConverter}, ConverterParameter={x:Static models:ProfileParameters.NotSetLabel}}"
+                                   Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
+                                   SemanticProperties.Hint="--drafter: which drafter the pack uses (dmtp | dflash2 | mtp; empty = Basalt's pack default)" />
                             </Grid>
 
                             <!-- Prompt cache (engine options; empty = Basalt's default) -->

@@ -38,6 +38,14 @@ public partial class ProfileParameters : ObservableObject
     // (Basalt's default: off).
     public static readonly IReadOnlyList<string> MediaCacheOptions = new[] { NotSetLabel, "true" };
 
+    // --drafter: which drafter the pack uses (Basalt default: the pack's own choice).
+    public static readonly IReadOnlyList<string> DrafterValues = new[] { "dmtp", "dflash2", "mtp" };
+    public static readonly IReadOnlyList<string> DrafterOptions = new[] { NotSetLabel }.Concat(DrafterValues).ToArray();
+
+    // --no-prompt-split: a flag without a value; "(Basalt default)" omits it
+    // (Basalt's default: off; Qwen4-35B-A3B peer mode reads long prompts on the main card).
+    public static readonly IReadOnlyList<string> NoPromptSplitOptions = new[] { NotSetLabel, "true" };
+
     // Dropdown options (source: data/flags.toml [server], reasoning-effort)
     public static readonly IReadOnlyList<string> ReasoningEffortValues = new[] { "none", "low", "medium", "high", "xhigh", "max" };
     public static readonly IReadOnlyList<string> ReasoningEffortOptions = new[] { NotSetLabel }.Concat(ReasoningEffortValues).ToArray();
@@ -133,6 +141,11 @@ public partial class ProfileParameters : ObservableObject
     [ObservableProperty]
     public partial int? SuffixDraft { get; set; }
 
+    /// <summary>--drafter: which drafter the pack uses (dmtp | dflash2 | mtp). Null/empty = flag
+    /// omitted (Basalt's pack default applies).</summary>
+    [ObservableProperty]
+    public partial string? Drafter { get; set; }
+
     /// <summary>--mtp-window: cells the drafter attends to (0 = every cell).</summary>
     [ObservableProperty]
     public partial int? MtpWindow { get; set; }
@@ -176,6 +189,14 @@ public partial class ProfileParameters : ObservableObject
     /// <summary>--adapt-every: adaptive expert tier round every N decode windows.</summary>
     [ObservableProperty]
     public partial int? AdaptEvery { get; set; }
+
+    // --- Peer mode ---
+
+    /// <summary>--no-prompt-split: Qwen4-35B-A3B peer mode reads long prompts entirely on the
+    /// main card (a flag without a value). "true" = pass the flag; null/empty = flag omitted
+    /// (Basalt default: off).</summary>
+    [ObservableProperty]
+    public partial string? NoPromptSplit { get; set; }
 
     // --- Thinking ---
 
@@ -237,6 +258,7 @@ public partial class ProfileParameters : ObservableObject
         MediaCache = MediaCache,
         Spec = Spec,
         SuffixDraft = SuffixDraft,
+        Drafter = Drafter,
         MtpWindow = MtpWindow,
         PromptCache = PromptCache,
         PromptCacheRoot = PromptCacheRoot,
@@ -311,10 +333,10 @@ public partial class ProfileParameters : ObservableObject
         && MaxContext is null && HostBind is null && Port is null && LogColors is null
         && Vision is null && PleIo is null && PleRowCache is null
         && ResidentExperts is null && MediaCache is null
-        && Spec is null && SuffixDraft is null && MtpWindow is null
+        && Spec is null && SuffixDraft is null && Drafter is null && MtpWindow is null
         && PromptCache is null && PromptCacheRoot is null && PromptCacheEvery is null
         && ExpertCache is null && ConversationCacheMib is null && ConversationCacheSlots is null
-        && VramReserveMib is null && AdaptSwaps is null && AdaptEvery is null
+        && VramReserveMib is null && AdaptSwaps is null && AdaptEvery is null && NoPromptSplit is null
         && ReasoningEffort is null && Temperature is null && TopP is null && TopK is null
         && MinP is null && PresencePenalty is null && RepeatPenalty is null;
 }

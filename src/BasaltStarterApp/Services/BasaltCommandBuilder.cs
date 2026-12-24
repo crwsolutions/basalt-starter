@@ -110,6 +110,11 @@ public static class BasaltCommandBuilder
         // Engine options (profile-set; empty = flag omitted, Basalt's own default applies)
         if (p.Spec is int spec) AddFlag(args, "--spec", spec);
         if (p.SuffixDraft is int suffixDraft) AddFlag(args, "--suffix-draft", suffixDraft);
+        if (!string.IsNullOrWhiteSpace(p.Drafter))
+        {
+            args.Add("--drafter");
+            args.Add(p.Drafter);
+        }
         if (p.MtpWindow is int mtpWindow) AddFlag(args, "--mtp-window", mtpWindow);
         if (p.PromptCache is int promptCache) AddFlag(args, "--prompt-cache", promptCache);
         if (p.PromptCacheRoot is int promptCacheRoot) AddFlag(args, "--prompt-cache-root", promptCacheRoot);
@@ -130,6 +135,13 @@ public static class BasaltCommandBuilder
         if (string.Equals(p.ResidentExperts, "true", StringComparison.OrdinalIgnoreCase))
         {
             args.Add("--resident-experts");
+        }
+
+        // --no-prompt-split: Qwen4-35B-A3B peer mode reads long prompts entirely on the
+        // main card (a flag without a value; "true" passes it, empty = Basalt default off)
+        if (string.Equals(p.NoPromptSplit, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            args.Add("--no-prompt-split");
         }
 
         // --ple-io: the n-gram table reads (direct | ram; the standard value "ram" locks
