@@ -86,6 +86,13 @@ public static class BasaltCommandBuilder
             args.Add(p.LogColors);
         }
 
+        // --media-cache: reuse in-memory image embeddings with --vision dynamic
+        // (a flag without a value; "true" passes it, empty = Basalt's default off applies)
+        if (string.Equals(p.MediaCache, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            args.Add("--media-cache");
+        }
+
         // Thinking + generation defaults (profile-set server options; empty = flag
         // omitted, the model's sampling/template defaults apply)
         if (!string.IsNullOrWhiteSpace(p.ReasoningEffort))
@@ -132,6 +139,9 @@ public static class BasaltCommandBuilder
             args.Add("--ple-io");
             args.Add(p.PleIo);
         }
+
+        // --ple-row-cache: bounded cache of fetched n-gram rows (default 1048576; 0 = off)
+        if (p.PleRowCache is int pleRowCache) AddFlag(args, "--ple-row-cache", pleRowCache);
 
         return args.ToArray();
     }

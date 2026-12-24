@@ -34,6 +34,10 @@ public partial class ProfileParameters : ObservableObject
     // (Basalt's default: the default mode with an expert profile).
     public static readonly IReadOnlyList<string> ResidentExpertsOptions = new[] { NotSetLabel, "true" };
 
+    // --media-cache: a flag without a value; "(Basalt default)" omits it
+    // (Basalt's default: off).
+    public static readonly IReadOnlyList<string> MediaCacheOptions = new[] { NotSetLabel, "true" };
+
     // Dropdown options (source: data/flags.toml [server], reasoning-effort)
     public static readonly IReadOnlyList<string> ReasoningEffortValues = new[] { "none", "low", "medium", "high", "xhigh", "max" };
     public static readonly IReadOnlyList<string> ReasoningEffortOptions = new[] { NotSetLabel }.Concat(ReasoningEffortValues).ToArray();
@@ -56,6 +60,7 @@ public partial class ProfileParameters : ObservableObject
     public const string ConversationCacheSlotsPlaceholder = "4";
     public const string AdaptSwapsPlaceholder = "96";
     public const string AdaptEveryPlaceholder = "1";
+    public const string PleRowCachePlaceholder = "1048576";
 
     /// <summary>--alias. Null/empty = not set; at load time the app then uses
     /// the default alias "{model name} [{profile name}]" (see <see cref="Services.BasaltCommandBuilder"/>).</summary>
@@ -101,11 +106,22 @@ public partial class ProfileParameters : ObservableObject
     [ObservableProperty]
     public partial string? PleIo { get; set; }
 
+    /// <summary>--ple-row-cache: bounded cache of fetched n-gram rows (Basalt default 1048576;
+    /// 0 = off). Null/empty = flag omitted (Basalt's own default applies).</summary>
+    [ObservableProperty]
+    public partial int? PleRowCache { get; set; }
+
     /// <summary>--resident-experts: the low-RAM resident expert mode (a flag without a value).
     /// "true" = pass the flag; null/empty = flag omitted (Basalt default: the default mode
     /// with an expert profile).</summary>
     [ObservableProperty]
     public partial string? ResidentExperts { get; set; }
+
+    /// <summary>--media-cache: reuse in-memory image embeddings with --vision dynamic
+    /// (a flag without a value). "true" = pass the flag; null/empty = flag omitted
+    /// (Basalt default: off).</summary>
+    [ObservableProperty]
+    public partial string? MediaCache { get; set; }
 
     // --- Speculation / MTP ---
 
@@ -216,7 +232,9 @@ public partial class ProfileParameters : ObservableObject
         LogColors = LogColors,
         Vision = Vision,
         PleIo = PleIo,
+        PleRowCache = PleRowCache,
         ResidentExperts = ResidentExperts,
+        MediaCache = MediaCache,
         Spec = Spec,
         SuffixDraft = SuffixDraft,
         MtpWindow = MtpWindow,
@@ -291,7 +309,8 @@ public partial class ProfileParameters : ObservableObject
     public bool IsEmpty() =>
         ModelAlias is null && Gpu is null && GpuMode is null && Kv is null
         && MaxContext is null && HostBind is null && Port is null && LogColors is null
-        && Vision is null && PleIo is null && ResidentExperts is null
+        && Vision is null && PleIo is null && PleRowCache is null
+        && ResidentExperts is null && MediaCache is null
         && Spec is null && SuffixDraft is null && MtpWindow is null
         && PromptCache is null && PromptCacheRoot is null && PromptCacheEvery is null
         && ExpertCache is null && ConversationCacheMib is null && ConversationCacheSlots is null

@@ -206,7 +206,7 @@
 
                     <!-- Middle (scrolls): Name + Basalt fields + config preview -->
                     <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Default">
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                           IsVisible="{Binding SelectedProfile, Converter={StaticResource NullToBoolConverter}}">
 
                             <!-- Header: Name -->
@@ -327,16 +327,45 @@
                                   Placeholder="{x:Static models:ProfileParameters.VisionPlaceholder}"
                                   SemanticProperties.Hint="--vision: image/video support (off | dynamic | cpu | a GPU number for the vision sidecar; empty = Basalt default off)" />
 
-                                <Label Grid.Row="10" Grid.Column="0" Text="PLE I/O" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Label Grid.Row="10" Grid.Column="0" Text="Media cache" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
                                 <Picker Grid.Row="10" Grid.Column="1"
+                                   ItemsSource="{x:Static models:ProfileParameters.MediaCacheOptions}"
+                                   SelectedItem="{Binding CurrentParameters.MediaCache, Converter={StaticResource PickerDefaultConverter}, ConverterParameter={x:Static models:ProfileParameters.NotSetLabel}}"
+                                   Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
+                                   SemanticProperties.Hint="--media-cache: reuse in-memory image embeddings with --vision dynamic (empty = Basalt default off)" />
+                            </Grid>
+
+                            <!-- Engine (engine options; empty = Basalt's default) -->
+                            <Grid Grid.Row="2" Margin="0,14,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Label Grid.Row="0" Grid.ColumnSpan="2" Text="Engine" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,8" />
+
+                                <Label Grid.Row="1" Grid.Column="0" Text="PLE I/O" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Picker Grid.Row="1" Grid.Column="1"
                                    ItemsSource="{x:Static models:ProfileParameters.PleIoOptions}"
                                    SelectedItem="{Binding CurrentParameters.PleIo, Converter={StaticResource PickerDefaultConverter}, ConverterParameter={x:Static models:ProfileParameters.NotSetLabel}}"
                                    Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
                                    SemanticProperties.Hint="--ple-io: n-gram table reads (direct | ram; empty = Basalt default direct — 4 KiB SSD reads)" />
+
+                                <Label Grid.Row="2" Grid.Column="0" Text="PLE row cache" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Entry Grid.Row="2" Grid.Column="1"
+                                  Text="{Binding CurrentParameters.PleRowCache, Converter={StaticResource IntNullableConverter}}"
+                                  Style="{StaticResource FieldEntry}" Margin="0,0,0,4"
+                                  Placeholder="{x:Static models:ProfileParameters.PleRowCachePlaceholder}"
+                                  SemanticProperties.Hint="--ple-row-cache: bounded cache of fetched n-gram rows, 0 = off (empty = Basalt default 1048576)" />
                             </Grid>
 
 <!-- Speculation / MTP (engine options; empty = Basalt's default) -->
-                            <Grid Grid.Row="2" Margin="0,14,0,0">
+                            <Grid Grid.Row="3" Margin="0,14,0,0">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
@@ -373,7 +402,7 @@
                             </Grid>
 
                             <!-- Prompt cache (engine options; empty = Basalt's default) -->
-                            <Grid Grid.Row="3" Margin="0,14,0,0">
+                            <Grid Grid.Row="4" Margin="0,14,0,0">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
@@ -410,7 +439,7 @@
                             </Grid>
 
                             <!-- Performance & Memory (engine options; empty = Basalt's default) -->
-                            <Grid Grid.Row="4" Margin="0,14,0,0">
+                            <Grid Grid.Row="5" Margin="0,14,0,0">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
@@ -478,7 +507,7 @@
                             </Grid>
 
                             <!-- Thinking (server option; empty = the model's template default) -->
-                            <Grid Grid.Row="5" Margin="0,14,0,0">
+                            <Grid Grid.Row="6" Margin="0,14,0,0">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
@@ -499,7 +528,7 @@
                             </Grid>
 
                             <!-- Generation defaults (server options; empty = the model's sampling defaults) -->
-                            <Grid Grid.Row="6" Margin="0,14,0,0">
+                            <Grid Grid.Row="7" Margin="0,14,0,0">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />

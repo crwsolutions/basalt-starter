@@ -26,8 +26,8 @@ src/BasaltStarterApp/
   Models/        : Model (Id int PK + deterministic string ModelId, MetadataJson, CapabilitiesJson),
                    Profile, ProfileParameters, Runtime, BasaltServerState, GpuSummary
                    ProfileParameters = ObservableObject with nullable fields; sections in the Models panel
-                   like the llama.cpp original: Basalt settings, Speculation / MTP, Prompt Cache,
-                   Performance & Memory, Thinking, Generation defaults;
+                   like the llama.cpp original: Basalt settings, Engine (ple-io, ple-row-cache),
+                   Speculation / MTP, Prompt Cache, Performance & Memory, Thinking, Generation defaults;
                    used both as the editor model (panel) and as the JSON blob (Params column).
                    Null/empty = flag omitted → Basalt's own default applies (data/flags.toml;
                    the UI shows those values as placeholders; pickers offer "(Basalt default)" = not set).
